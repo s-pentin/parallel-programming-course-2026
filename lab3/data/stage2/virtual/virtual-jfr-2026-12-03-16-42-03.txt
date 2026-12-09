@@ -1,0 +1,28 @@
+JFR probe, temporary instrumented build, Java 25.0.4.
+Sampled every twentieth search. Wait until run: time elapsed from task creation to start of PriceTask.run.
+
+impl lab3.stage2.VirtualThreadAggregator, 5000 search templates, deadline 300 ms, 10 s + 4 s warm-up per rate, options {}
+   rate       n    p50ms    p99ms    maxms  late% partial% answered%  wrong  orphans  LIMIT  req/srch  threads   rssMB
+    315    3150    275.9    285.3    287.0   0.00    39.52     98.34      0        0      0      37.5       33       0   HOLDS
+virtual-rate315: rate=315/s, warmup=4s, measured=10s, sample=1/20
+sampled searches=157, tasks=5801, started=5801, keys/search=36.949
+mean worker occupancy=83.900 ms per started task
+mean wait until run=0.056 ms, p95=0.100 ms
+permit attempts=5801, permit timeouts=0
+mean permit wait=8.139 ms, p95=69.548 ms, max=234.754 ms
+task timeouts after acquiring permit=95
+estimated occupied workers at this rate=976.503
+
+impl lab3.stage2.VirtualThreadAggregator, 5000 search templates, deadline 300 ms, 10 s + 4 s warm-up per rate, options {}
+   rate       n    p50ms    p99ms    maxms  late% partial% answered%  wrong  orphans  LIMIT  req/srch  threads   rssMB
+    325    3250    284.5    288.6    319.4   0.25    45.08     97.96      1        0      0      37.4       33       0   fails
+first problems:
+  rate 325: search 3686: route 15: UNPRICED, but the mock had answered OK for every flight before the answer
+virtual-rate325: rate=325/s, warmup=4s, measured=10s, sample=1/20
+sampled searches=162, tasks=6012, started=6012, keys/search=37.111
+mean worker occupancy=85.655 ms per started task
+mean wait until run=0.098 ms, p95=0.210 ms
+permit attempts=6012, permit timeouts=0
+mean permit wait=8.777 ms, p95=66.399 ms, max=235.605 ms
+task timeouts after acquiring permit=123
+estimated occupied workers at this rate=1033.091

@@ -1,0 +1,8 @@
+impl lab3.stage2.BlockingPoolAggregator, 5000 search templates, deadline 300 ms, 20 s + 5 s warm-up per rate, options {pool=200}
+   rate       n    p50ms    p99ms    maxms  late% partial% answered%  wrong  orphans  LIMIT  req/srch  threads   rssMB
+     25     500    231.1    290.3    290.4   0.00    22.00     99.20      0        0      0      37.3      218       0   HOLDS
+     50    1000    226.1    290.2    290.4   0.00    24.30     99.14      0        0      0      37.6      218       0   HOLDS
+     65    1300    231.5    290.1    290.3   0.00    22.54     99.19      0        0      0      37.1      218       0   HOLDS
+     70    1400    256.9    290.1    290.4   0.00    32.14     98.71      0        0      0      37.5      218       0   HOLDS
+     75    1500    289.1    290.2    292.0   0.00    89.33     90.77      0        0      0      37.6      218       0   fails
+     80    1600    289.9    290.2    290.4   0.00    98.75     81.31      0        0      0      37.3      218       0   fails

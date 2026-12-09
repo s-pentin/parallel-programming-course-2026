@@ -1,0 +1,7 @@
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:+UseZGC
+impl lab3.stage2.VirtualThreadAggregator, 5000 search templates, deadline 300 ms, 20 s + 5 s warm-up per rate, options {}
+   rate       n    p50ms    p99ms    maxms  late% partial% answered%  wrong  orphans  LIMIT  req/srch  threads   rssMB
+     25     500    230.1    296.2    297.6   0.00    18.80     99.33      0        0      0      37.4       31       0   HOLDS
+    325    6500    291.4    295.3    298.5   0.00    42.83     98.10      0        0      0      37.4       31       0   HOLDS
+    335    6700    295.0    295.2    297.7   0.00    49.15     97.69      0        0      0      37.4       31       0   fails
+    350    7000    295.1    295.2    296.9   0.00    55.61     97.26      0        0      0      37.4       31       0   fails

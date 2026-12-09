@@ -1,0 +1,3 @@
+impl lab3.stage2.VirtualThreadAggregator, 5000 search templates, deadline 300 ms, 20 s + 5 s warm-up per rate, options {}
+   rate       n    p50ms    p99ms    maxms  late% partial% answered%  wrong  orphans  LIMIT  req/srch  threads   rssMB
+     25     500    228.8    286.1    290.4   0.00    19.40     99.26      0        0      0      37.4       31       0   HOLDS

@@ -1,0 +1,9 @@
+impl lab3.stage2.VirtualThreadAggregator, 5000 search templates, deadline 300 ms, 20 s + 5 s warm-up per rate, options {}
+   rate       n    p50ms    p99ms    maxms  late% partial% answered%  wrong  orphans  LIMIT  req/srch  threads   rssMB
+    275    5500    232.1    285.3    295.3   0.00    24.16     99.12      0        0      0      37.4       31       0   HOLDS
+    315    6300    276.1    285.3    287.7   0.00    39.54     98.32      0        0      0      37.4       31       0   HOLDS
+    320    6400    284.8    285.3    333.3   0.09    45.50     97.98      2        0      0      37.4       31       0   fails
+    325    6500    285.0    285.2    287.0   0.00    45.95     97.89      0        0      0      37.4       31       0   fails
+first problems:
+  rate 320: search 19891: route 8: UNPRICED, but the answers show NO_SEATS
+  rate 320: search 19895: route 1: UNPRICED, but the mock had answered OK for every flight before the answer

@@ -1,0 +1,15 @@
+JFR probe, temporary instrumented build, Java 25.0.4, 500 measured searches.
+Worker occupancy: start to end of PriceTask.run, including airline permit wait and get().
+impl lab3.stage2.BlockingPoolAggregator, 5000 search templates, deadline 300 ms, 20 s + 5 s warm-up per rate, options {pool=100}
+   rate       n    p50ms    p99ms    maxms  late% partial% answered%  wrong  orphans  LIMIT  req/srch  threads   rssMB
+     25     500    222.9    290.3    290.4   0.00    20.80     99.17      0        0      0      37.4      120       0   HOLDS
+pool100-rate25: rate=25/s, warmup=5s, measured=20s, sample=1/1
+sampled searches=500, tasks=18492, started=18492, keys/search=36.984
+mean worker occupancy=76.982 ms per started task
+mean wait until run=0.811 ms, p95=1.530 ms
+permit attempts=18492, permit timeouts=0
+mean permit wait=0.000 ms, p95=0.000 ms, max=0.020 ms
+task timeouts after acquiring permit=153
+estimated occupied workers at this rate=71.178
+capacity estimate if 100 workers=35.12 searches/s
+capacity estimate if 200 workers=70.25 searches/s

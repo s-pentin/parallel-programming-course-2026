@@ -1,0 +1,36 @@
+JFR protocol trace on an isolated copy of the Java client and mock. Not used as a performance baseline.
+Event time is milliseconds relative to the planned 300 ms search deadline.
+impl lab3.stage2.VirtualThreadAggregator, 5000 search templates, deadline 300 ms, 20 s + 5 s warm-up per rate, options {}
+   rate       n    p50ms    p99ms    maxms  late% partial% answered%  wrong  orphans  LIMIT  req/srch  threads   rssMB
+    275    5500    230.3    285.3    299.1   0.00    23.45     99.15      0        0      0      37.4       33       0   HOLDS
+    320    6400    285.0    286.6    310.9   0.05    45.42     97.33      0        0      0      37.4       33       0   fails
+    325    6500    285.5    344.3    403.3   7.88    87.28     62.42    107        0      0      37.3       33       0   fails
+  rate 325: search 17422: route 10: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 325: search 17442: route 9: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 325: search 17450: route 2: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 325: search 17431: route 0: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 325: search 17436: route 7: UNPRICED, but the answers show NO_SEATS
+  rate 325: search 17437: route 8: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 325: search 17440: route 4: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 325: search 17455: route 1: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 325: search 17456: route 0: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 325: search 17457: route 4: UNPRICED, but the mock had answered OK for every flight before the answer
+
+Rejected routes with traced search ID: 107
+Timeouts among their route price requests: 151
+Timeouts with an already claimed reply (cancelWon=false): 4
+
+Search 17550 route 5 keys [PS:LED:QEY:5, TK:IST:LED:5, TK:PFJ:IST:5], answer 7.388 ms from planned deadline
+-35.666 ms OK_FLUSHED  TK:PFJ:IST:5 61441:92654 (OK ready -35.965 ms)
+-26.453 ms OK_FLUSHED  PS:LED:QEY:5 61437:67456 (OK ready -27.100 ms)
+-20.018 ms OK_FLUSHED  TK:IST:LED:5 61441:92655 (OK ready -22.117 ms)
+-13.514 ms TIMEOUT     TK:IST:LED:5 61441:92655 (read -18.536 ms, planned get timeout -14.987 ms, cancelWon=false, result=TIMEOUT)
+-12.851 ms COMPLETED   TK:IST:LED:5 61441:92655 (read -18.536 ms, planned get timeout -14.987 ms, cancelWon=false, result=OK)
++7.939 ms DONE        null 0:0
+
+Search 22516 route 13 keys [IB:MAD:TCD:6, IB:QYA:MAD:6], answer -0.950 ms from planned deadline
+-40.657 ms OK_FLUSHED  IB:MAD:TCD:6 61435:183543 (OK ready -40.773 ms)
+-33.422 ms OK_FLUSHED  IB:QYA:MAD:6 61435:183541 (OK ready -33.602 ms)
+-10.852 ms TIMEOUT     IB:QYA:MAD:6 61435:183541 (read unobserved, planned get timeout -14.987 ms, cancelWon=true, result=TIMEOUT)
+-10.398 ms DROPPED     null 61435:183541
+-0.892 ms DONE        null 0:0
