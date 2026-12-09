@@ -18,7 +18,7 @@ import java.util.concurrent.locks.LockSupport;
  * Stage 2 harness: starts searches at a fixed rate (open loop), measures latency from the planned start,
  * checks every answer against the airline mock and prints the metrics.
  *
- *   java -cp out lab3.Harness --impl lab3.StudentAggregator --rate 200 [--seconds 20] [--warmup 5]
+ *   java -cp out lab3.Harness --impl lab3.stage2.VirtualThreadAggregator --rate 200 [--seconds 20] [--warmup 5]
  *        [--sweep 50,100,200] [--data ../data] [--host 127.0.0.1 --port 7700] [--connections 4]
  *        [--opt key=value ...]
  */
@@ -353,7 +353,7 @@ public final class Harness {
 
     public static void main(String[] argv) throws Exception {
         Map<String, String> a = new HashMap<>(Map.of("--data", "../data", "--host", "127.0.0.1", "--port", "7700",
-                "--seconds", "20", "--warmup", "5", "--connections", "8", "--impl", "lab3.StudentAggregator"));
+                "--seconds", "20", "--warmup", "5", "--connections", "8", "--impl", "lab3.stage2.VirtualThreadAggregator"));
         List<String> opts = new ArrayList<>();
         for (int i = 0; i < argv.length; i++) {
             String k = argv[i];
@@ -366,7 +366,11 @@ public final class Harness {
             System.exit(2);
         }
         Harness h = new Harness(a, opts);
-        String impl = a.get("--impl");
+        String impl = switch (a.get("--impl")) {
+            case "lab3.VirtualThreadAggregator" -> "lab3.stage2.VirtualThreadAggregator";
+            case "lab3.BlockingPoolAggregator" -> "lab3.stage2.BlockingPoolAggregator";
+            default -> a.get("--impl");
+        };
         List<Double> rates = new ArrayList<>();
         for (String r : a.getOrDefault("--sweep", a.get("--rate")).split(",")) rates.add(Double.parseDouble(r));
         System.out.printf("impl %s, %d search templates, deadline 300 ms, %s s + %s s warm-up per rate, options %s%n",
