@@ -30,7 +30,7 @@
   | Папка | Что там |
   |---|---|
   | `data/` | общие данные: `queries.txt` (запросы этапа 1), `expected-stage1.txt` (правильные ответы этапа 1), `searches.txt` (поиски этапа 2), `airlines.conf` (настройки авиакомпаний). Сюда же генерируется `schedule.bin` |
-  | `student-java/` | всё для Java: генератор расписания, проверка этапа 1, сервер авиакомпаний (мок), клиент к нему, каркас этапа 2 (harness), заглушка `StudentAggregator` |
+  | `student-java/` | всё для Java: генератор расписания, проверка этапа 1, сервер авиакомпаний (мок), клиент к нему, каркас этапа 2 (harness), заглушка `VirtualThreadAggregator` |
   | `student-cpp/` | то же самое для C++. |
 
   В `student-java/` и `student-cpp/` одинаковые скрипты: `gen.sh` (сгенерировать расписание), `check.sh` (проверить этап 1), `run-mock.sh` (запустить мок), `build.sh` и `run.sh` (собрать и запустить этап 2).
@@ -232,7 +232,7 @@ student-cpp/run-mock.sh      # C++ (нужен Boost, как и для ваше�
 
 Начните с изучения заготовки своего языка:
 
-- **Java:** [StudentAggregator.java](student-java/src/lab3/StudentAggregator.java). Стенд создаёт `Aggregator` через публичный конструктор с `Kit`. Метод `search` возвращает `CompletableFuture<Answer>`.
+- **Java:** [VirtualThreadAggregator.java](student-java/src/lab3/stage2/VirtualThreadAggregator.java). Стенд создаёт `Aggregator` через публичный конструктор с `Kit`. Метод `search` возвращает `CompletableFuture<Answer>`.
 - **C++:** [student_aggregator.cpp](student-cpp/src/student_aggregator.cpp). Стенд создаёт `lab3::aggregator` через конструктор с `lab3::kit&`. Зарегистрируйте свой класс через `LAB3_REGISTER("имя", класс)`. Готовый ответ передайте в `done`.
 
 Стенд вызывает `search` с одного потока. Верните управление сразу, чтобы он мог запустить следующий поиск, пока этот ждёт цены.
@@ -269,8 +269,8 @@ Java:
 ```bash
 cd student-java && ./build.sh                 # компилирует kit и ваш код из src/
 # если ваши классы собраны в другом месте: CP=/путь/к/классам ./run.sh --impl my.pkg.MyAggregator ...
-./run.sh --impl lab3.StudentAggregator --rate 100
-./run.sh --impl lab3.StudentAggregator --sweep 50,100,200,300 --seconds 20 --warmup 5 --opt pool=200
+./run.sh --impl lab3.stage2.VirtualThreadAggregator --rate 100
+./run.sh --impl lab3.stage2.BlockingPoolAggregator --sweep 50,100,200,300 --seconds 20 --warmup 5 --opt pool=200
 ```
 C++:
 ```bash
