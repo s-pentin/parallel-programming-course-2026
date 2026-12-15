@@ -7,6 +7,8 @@ final class StudentWorker {
     }
 
     static void map(Broker.Chunk chunk, int partitions, int level, Broker broker) throws Exception {
+        Map<String, Long> chunkTotals = new HashMap<>();
+
         for (String row : chunk.rows()) {
             String[] fields = row.split(",", -1);
             String status = fields[3];
@@ -14,11 +16,20 @@ final class StudentWorker {
                 continue;
             }
 
-            String orderId = fields[0];
             String category = fields[1];
             long amount = Long.parseLong(fields[2]);
-            int part = partition(category, partitions);
-            broker.append(part, orderId, category, amount);
+            if (level == 1) {
+                String orderId = fields[0];
+                broker.append(partition(category, partitions), orderId, category, amount);
+            } else {
+                chunkTotals.merge(category, amount, Long::sum);
+            }
+        }
+
+        for (Map.Entry<String, Long> entry : chunkTotals.entrySet()) {
+            String category = entry.getKey();
+            String key = chunk.id() + ":" + category;
+            broker.append(partition(category, partitions), key, category, entry.getValue());
         }
         broker.ack(chunk.tag());
     }
@@ -49,10 +60,5 @@ final class StudentWorker {
                 broker.result(partition, entry.getKey(), entry.getValue());
             }
         }
-    }
-
-    static void main() {
-//        System.out.println(Math.floorMod(-8, 3));
-        System.out.println(Math.floorMod(-17, 7));
     }
 }
