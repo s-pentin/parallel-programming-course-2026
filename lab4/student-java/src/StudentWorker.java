@@ -1,5 +1,7 @@
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 final class StudentWorker {
     static int partition(String category, int partitions) {
@@ -37,6 +39,7 @@ final class StudentWorker {
 
     static void reduce(int partition, int level, Broker broker) throws Exception {
         Map<String, Long> totals = new HashMap<>();
+        Set<String> seenKeys = new HashSet<>();
         int nextOffset = broker.offset(partition);
 
         while (true) {
@@ -50,8 +53,10 @@ final class StudentWorker {
             }
 
             for (Broker.Record record : batch.records()) {
-                totals.merge(record.category(), record.value(), Long::sum);
-                nextOffset = record.offset() + 1;
+                if (level != 4 || seenKeys.add(record.key())) {
+                    totals.merge(record.category(), record.value(), Long::sum);
+                }
+                nextOffset = record.offset() + 1; // Дубль тоже занимает позицию в журнале
             }
             broker.commit(partition, nextOffset);
         }
