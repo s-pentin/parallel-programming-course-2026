@@ -1,0 +1,2 @@
+level,partitions,mean_seconds,min_seconds,max_seconds,mean_shuffle
+4,4,0.3297827360026228,0.32482854201225564,0.3334361659944989,1233
