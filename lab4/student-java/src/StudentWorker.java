@@ -10,19 +10,20 @@ final class StudentWorker {
         Map<String, Long> chunkTotals = new HashMap<>();
 
         for (String row : chunk.rows()) {
-            String[] fields = row.split(",", -1);
-            String status = fields[3];
-            if (!status.equals("PAID")) {
+            Order order = parse(row);
+            if (order == null) {
+                broker.dlq(row);
+                continue;
+            }
+            if (!order.status().equals("PAID")) {
                 continue;
             }
 
-            String category = fields[1];
-            long amount = Long.parseLong(fields[2]);
+            String category = order.category();
             if (level == 1) {
-                String orderId = fields[0];
-                broker.append(partition(category, partitions), orderId, category, amount);
+                broker.append(partition(category, partitions), order.id(), category, order.amount());
             } else {
-                chunkTotals.merge(category, amount, Long::sum);
+                chunkTotals.merge(category, order.amount(), Long::sum);
             }
         }
 
@@ -60,5 +61,46 @@ final class StudentWorker {
                 broker.result(partition, entry.getKey(), entry.getValue());
             }
         }
+    }
+
+    private record Order(String id, String category, long amount, String status) {
+    }
+
+    private static Order parse(String row) {
+        String[] fields = row.split(",", -1);
+        if (fields.length != 4) {
+            return null;
+        }
+
+        String orderId = fields[0];
+        String category = fields[1];
+        String amount = fields[2];
+        String status = fields[3];
+        if (orderId.isBlank() || category.isBlank() || !isValidStatus(status) || !isDigits(amount)) {
+            return null;
+        }
+
+        try {
+            return new Order(orderId, category, Long.parseLong(amount), status);
+        } catch (NumberFormatException overflow) {
+            return null;
+        }
+    }
+
+    private static boolean isValidStatus(String status) {
+        return status.equals("PAID") || status.equals("PENDING") || status.equals("CANCELLED");
+    }
+
+    private static boolean isDigits(String amount) {
+        if (amount.isEmpty()) {
+            return false;
+        }
+        for (int i = 0; i < amount.length(); i++) {
+            char digit = amount.charAt(i);
+            if (digit < '0' || digit > '9') {
+                return false;
+            }
+        }
+        return true;
     }
 }
